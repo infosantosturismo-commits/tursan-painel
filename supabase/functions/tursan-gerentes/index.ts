@@ -1,4 +1,4 @@
-// Tursan · cadastro de acessos (só a diretoria usa, exceto o primeiro acesso)
+// Tursan · cadastro de acessos (só a diretoria usa, exceto o primeiro acesso e o uso de código)
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const GARAGENS = ["Paciência", "Curicica", "Resende"];
@@ -10,6 +10,19 @@ const cors = {
 const resp = (corpo: unknown, status = 200) =>
   new Response(JSON.stringify(corpo), { status, headers: { ...cors, "Content-Type": "application/json" } });
 const erro = (msg: string, status = 400) => resp({ erro: msg }, status);
+
+// códigos de uso único para criar senha nova (guardados só como hash)
+const ALF = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const normCod = (c: string) => c.toUpperCase().replace(/[^A-Z0-9]/g, "");
+async function hashCod(c: string) {
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("tursan:" + normCod(c)));
+  return Array.from(new Uint8Array(d)).map((x) => x.toString(16).padStart(2, "0")).join("");
+}
+function novoCodigo() {
+  const r = crypto.getRandomValues(new Uint8Array(10));
+  const c = Array.from(r).map((x) => ALF[x % ALF.length]).join("");
+  return c.slice(0, 5) + "-" + c.slice(5);
+}
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -42,6 +55,30 @@ Deno.serve(async (req) => {
     const { error } = await adm.from("tursan_perfis").insert({ user_id: uid, nome, email, garagem: null, papel: "admin", conta_criada_aqui: !idExistente });
     if (error) return erro("Não foi possível salvar o perfil: " + error.message);
     return resp({ ok: true, contaExistente: !!idExistente });
+  }
+
+  // ---------- código de uso único: a própria pessoa cria a senha nova ----------
+  if (acao === "usar_codigo") {
+    const codigo = normCod(String(b.codigo || ""));
+    const invalido = () => erro("Código inválido ou vencido. Peça um código novo para a diretoria.");
+    if (!emailOk || codigo.length !== 10) return invalido();
+    if (senha.length < 8) return erro("A nova senha precisa ter pelo menos 8 caracteres.");
+    const { data: uid } = await adm.rpc("tursan_id_por_email", { p_email: email });
+    if (!uid) return invalido();
+    const { data: perfil } = await adm.from("tursan_perfis").select("user_id").eq("user_id", uid).maybeSingle();
+    if (!perfil) return invalido();
+    const { data: cod } = await adm.from("tursan_codigos_senha").select("id,hash,tentativas")
+      .eq("user_id", uid).is("usado_em", null).gt("expira_em", new Date().toISOString()).lt("tentativas", 5)
+      .order("criado_em", { ascending: false }).limit(1).maybeSingle();
+    if (!cod) return invalido();
+    if (cod.hash !== await hashCod(codigo)) {
+      await adm.from("tursan_codigos_senha").update({ tentativas: cod.tentativas + 1 }).eq("id", cod.id);
+      return invalido();
+    }
+    const { error } = await adm.auth.admin.updateUserById(uid as string, { password: senha });
+    if (error) return erro("Não foi possível criar a senha: " + error.message);
+    await adm.from("tursan_codigos_senha").update({ usado_em: new Date().toISOString() }).eq("id", cod.id);
+    return resp({ ok: true });
   }
 
   // ---------- daqui para baixo, só a diretoria ----------
@@ -90,6 +127,15 @@ Deno.serve(async (req) => {
     const { error } = await adm.auth.admin.updateUserById(alvo, { password: senha });
     if (error) return erro("Não foi possível trocar a senha: " + error.message);
     return resp({ ok: true });
+  }
+
+  if (acao === "gerar_codigo") {
+    const codigo = novoCodigo();
+    await adm.from("tursan_codigos_senha").update({ usado_em: new Date().toISOString() }).eq("user_id", alvo).is("usado_em", null);
+    const expira = new Date(Date.now() + 24 * 3600 * 1000).toISOString();
+    const { error } = await adm.from("tursan_codigos_senha").insert({ user_id: alvo, hash: await hashCod(codigo), expira_em: expira, criado_por: u.user.id });
+    if (error) return erro("Não foi possível gerar o código: " + error.message);
+    return resp({ ok: true, codigo, expira_em: expira, outroSistema: !perfilAlvo.conta_criada_aqui });
   }
 
   if (acao === "garagem") {
