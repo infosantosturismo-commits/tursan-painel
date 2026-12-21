@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF">
+<title>Tursan · Lançamento das garagens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+<style>/*COMUM*/</style>
+<style>
+/* app */
+.top{display:flex;align-items:center;gap:12px 16px;padding:12px clamp(14px,3vw,28px);background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30;padding-top:max(12px,env(safe-area-inset-top));flex-wrap:wrap}
+.top img{height:30px}
+.gtag{display:flex;align-items:center;gap:8px;font-family:"Plus Jakarta Sans",Inter,sans-serif;font-weight:800;font-size:17px}
+.gtag i{width:12px;height:12px;border-radius:50%}
+.top .who{margin-left:auto;text-align:right;line-height:1.2}.top .who b{display:block;font-size:14px}.top .who small{color:var(--mut);font-size:12px}
+.tabs{display:flex;gap:6px;padding:14px clamp(14px,3vw,28px) 0}
+.tabs a{padding:9px 16px;border-radius:999px;font-weight:600;color:var(--mut);text-decoration:none;background:#fff;border:1px solid var(--line);min-height:42px;display:flex;align-items:center}
+.tabs a[aria-current=page]{background:var(--g);border-color:var(--g);color:#24300A}
+main{padding:16px clamp(12px,3vw,28px) 90px;display:flex;flex-direction:column;gap:16px;max-width:1500px}
+.view{display:none;flex-direction:column;gap:16px}.view.on{display:flex}
+.bnav{display:none}
+@media(max-width:900px){
+ .tabs{display:none}
+ .bnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+ .bnav a{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 1px;font-size:11.5px;color:var(--mut);text-decoration:none;font-weight:600;min-height:58px;justify-content:center}
+ .bnav a i{width:24px;height:5px;border-radius:3px;background:var(--sv2)}
+ .bnav a[aria-current=page]{color:var(--gd)}.bnav a[aria-current=page] i{background:var(--g)}
+ .top .who small{display:none}.top{flex-wrap:nowrap}.top img{height:26px}.gtag{font-size:15px}
+}
+.ctl{display:flex;gap:12px 18px;flex-wrap:wrap;align-items:flex-end}
+.ctl label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
+.ctl .t{font-weight:600;font-size:13px;margin-bottom:4px}
+/* planilha */
+.sheetw{overflow:auto;max-height:68vh;border:1px solid var(--line);border-radius:12px;background:#fff}
+.sheet{border-collapse:separate;border-spacing:0;font-size:13.5px}
+.sheet th,.sheet td{padding:0;border-bottom:1px solid #E7EAED;border-right:1px solid #EEF0F2;white-space:nowrap}
+.sheet thead th{position:sticky;background:#F4F6F8;color:#59615B;font-weight:600;font-size:12px;padding:7px 8px;text-align:center;z-index:2}
+.sheet thead tr:first-child th{top:0;background:#E9ECEF;color:var(--ink);font-weight:700;height:31px}
+.sheet thead tr:nth-child(2) th{top:31px}
+.sheet .dc{position:sticky;left:0;background:#F8F9FA;z-index:3;text-align:left;padding:0 10px;min-width:112px;font-weight:600}
+.sheet thead .dc{z-index:5}
+.sheet .dc small{display:block;font-weight:400;color:var(--mut);font-size:11px}
+.sheet input{width:100%;min-width:74px;border:0;border-radius:0;background:transparent;padding:9px 8px;min-height:40px;text-align:right;font-size:14px;font-variant-numeric:tabular-nums}
+.sheet input.wide{min-width:240px;text-align:left}
+.sheet input:focus{outline:2px solid var(--o);outline-offset:-2px;background:#FFF8F2}
+.sheet input:disabled{background:repeating-linear-gradient(135deg,#F6F7F8 0 6px,#EFF1F3 6px 12px)}
+.sheet tr.dirty td{background:#FFFBEA}.sheet tr.dirty .dc{background:#FFF3C4}
+.sheet input.err{background:var(--ol);color:var(--od)}
+.sheet td.calc{padding:0 10px;text-align:right;font-weight:700;background:#FAFBFB;min-width:84px}
+.sheet tfoot td{position:sticky;bottom:0;background:#EEF0F3;font-weight:700;padding:9px 8px;text-align:right;z-index:2}
+.sheet tfoot .dc{z-index:4;background:#E3E6EA}
+.sheet .g0{border-left:2px solid #D3D8DD}
+.st{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px;background:#CCD1D6}
+.st.s{background:var(--g2)}.st.e{background:var(--y)}
+/* ficha */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x mandatory}
+.chips button{flex:none;scroll-snap-align:start;border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 12px;min-width:70px;cursor:pointer;text-align:center;line-height:1.2}
+.chips button b{display:block;font-family:"Plus Jakarta Sans",Inter,sans-serif;font-size:17px}
+.chips button small{font-size:11.5px;color:var(--mut)}
+.chips button[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#24300A}.chips button[aria-pressed=true] small{color:#3D4A12}
+.chips button .st{margin:4px auto 0;display:block}.chips button[aria-pressed=true] .st{box-shadow:0 0 0 2px #fff}
+.fgrp{margin-top:14px}.fgrp h3{margin-bottom:8px}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px}
+.fg label{display:flex;flex-direction:column;gap:4px;font-size:13.5px;font-weight:600}
+.fg input{width:100%;text-align:right;font-variant-numeric:tabular-nums}
+.fg input.err{border-color:var(--o);background:var(--ol)}
+.ct{display:grid;grid-template-columns:minmax(0,1fr) 76px 76px 76px;gap:8px;align-items:center;grid-column:1/-1;font-size:14px}.ct.lbl span{font-size:12px;line-height:1.2}
+.savebar{position:sticky;bottom:0;z-index:20;background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:14px;padding:10px 14px;display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;box-shadow:0 -6px 20px rgba(40,50,60,.08)}
+@media(max-width:900px){.savebar{bottom:calc(66px + env(safe-area-inset-bottom))}}
+.mform{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;align-items:end}
+.mform label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
+.mform input,.mform select{width:100%}
+.mform label.ok-chk,.ok-chk{display:flex;flex-direction:row;gap:8px;align-items:center;font-size:14px;font-weight:600;min-height:44px}
+.ok-chk input{width:22px;height:22px}
+.vcard{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:12px 0;border-bottom:1px solid #EEF0F2}
+.vcard .r{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:600px){.vcard{grid-template-columns:1fr}.vcard .r{justify-content:flex-start}}
+</style>
+</head>
+<body>
+
+<!-- ================= ENTRADA ================= -->
+<div class="carregando" id="carregando">Carregando…</div>
+<section class="login" id="login" hidden>
+ <div class="lbox">
+  <img class="logo" src="LOGO" alt="Tursan">
+  <div class="strip"></div>
+  <h1>Lançamento das garagens</h1>
+  <p class="s">Entre com o e-mail e a senha que a diretoria passou para você.</p>
+  <form class="card" id="fLogin" autocomplete="on">
+   <label>E-mail<input type="email" id="lEmail" autocomplete="username" inputmode="email" required></label>
+   <label>Senha<span class="senha"><input type="password" id="lSenha" autocomplete="current-password" required><button type="button" id="verSenha">Mostrar</button></span></label>
+   <button class="btn" id="bEntrar">Entrar</button>
+   <p class="msg bad" id="loginMsg" role="alert" style="margin:0"></p>
+  </form>
+  <p class="note" style="text-align:center">Esqueceu a senha? Peça um código para a diretoria e crie a senha nova <a href="painel.html#codigo">neste link</a>.</p>
+ </div>
+</section>
+
+<!-- ================= APP ================= -->
+<div id="app" hidden>
+ <header class="top">
+  <img src="LOGO" alt="Tursan">
+  <span class="gtag" id="gtag"></span>
+  <div class="who"><b id="wNome"></b><small id="wEmail"></small></div>
+  <button class="btn alt mini" id="conta" aria-expanded="false">Conta</button>
+ </header>
+ <div class="card" id="contaBox" hidden style="margin:12px clamp(12px,3vw,28px) 0">
+  <h3>Minha conta</h3><p class="note" id="contaInfo"></p>
+  <form class="mform" id="fSenha" style="margin-top:10px" autocomplete="off">
+   <label>Nova senha (mín. 8)<input type="password" id="ns1" autocomplete="new-password" minlength="8"></label>
+   <label>Repita a nova senha<input type="password" id="ns2" autocomplete="new-password" minlength="8"></label>
+   <button class="btn alt">Trocar minha senha</button>
+  </form>
+  <p class="msg" id="nsMsg" role="status"></p>
+  <button class="btn or" id="sair" style="margin-top:10px">Sair</button>
+ </div>
+ <nav class="tabs" aria-label="Seções"><a href="#lancar">Lançar o dia</a><a href="#atrasos">Atrasos</a><a href="#ocorrencias">Ocorrências</a><a href="#multas">Multas</a><a href="#frota">Frota e oficina</a></nav>
+ <main>
+  <!-- LANÇAR -->
+  <section class="view" id="v-lancar">
+   <div class="card" style="display:flex;flex-direction:column;gap:14px">
+    <div class="ctl">
+     <label>Até o dia<input type="date" id="lAte"></label>
+     <div><div class="t">Mostrar</div><div class="seg" id="lN" role="group" aria-label="Quantos dias"><button data-n="5">5 dias</button><button data-n="7">7 dias</button><button data-n="15">15 dias</button><button data-n="mes">Mês</button></div></div>
+     <div><div class="t">Formato</div><div class="seg" id="lMode" role="group" aria-label="Formato"><button data-m="planilha">Planilha</button><button data-m="ficha">Um dia por vez</button></div></div>
+    </div>
+    <p class="note" id="lHelp" style="margin:0"></p>
+    <div id="lWrap"></div>
+   </div>
+   <div class="savebar"><button class="btn" id="lSalvar">Salvar</button><button class="btn alt mini" id="lDesf" hidden>Desfazer</button><span class="msg" id="lMsg" role="status">Nada alterado.</span></div>
+  </section>
+
+  <!-- ATRASOS -->
+  <section class="view" id="v-atrasos">
+   <div class="card">
+    <h2>Registrar atraso</h2><p class="note">Um registro por viagem atrasada, com o motivo. É isso que mostra para a diretoria por que os atrasos acontecem.</p>
+    <form class="mform" id="fAtr" style="margin-top:12px">
+     <label>Data<input type="date" id="atData" required></label>
+     <label>Contrato<select id="atCt"></select></label>
+     <label>Turno<select id="atTurno"></select></label>
+     <label>Prefixo do veículo<input type="text" id="atPref" list="prefs"></label>
+     <label>Minutos de atraso<input type="text" inputmode="numeric" id="atMin" required></label>
+     <label>Motivo<select id="atMot"></select></label>
+     <label style="grid-column:1/-1">O que aconteceu<input type="text" id="atDesc" placeholder="Ex.: retenção na Av. Brasil, altura de Campo Grande"></label>
+     <label class="ok-chk"><input type="checkbox" id="atCli">Cliente reclamou</label>
+     <button class="btn">Salvar atraso</button>
+    </form>
+    <p class="msg" id="atMsg" role="status"></p>
+   </div>
+   <div class="card"><h3>Atrasos registrados</h3><p class="note">Últimos 30 dias da garagem.</p><div class="scroll"><table class="stack" id="atTab"></table></div></div>
+  </section>
+
+  <!-- OCORRÊNCIAS -->
+  <section class="view" id="v-ocorrencias">
+   <div class="card">
+    <h2>Registrar ocorrência</h2><p class="note">Acidentes, quebras com socorro, reclamações, avarias e outros fatos da operação.</p>
+    <form class="mform" id="fOc" style="margin-top:12px">
+     <label>Data<input type="date" id="ocData" required></label>
+     <label>Hora<input type="time" id="ocHora"></label>
+     <label>Tipo<select id="ocTipo"></select></label>
+     <label>Gravidade<select id="ocGrav"><option>Leve</option><option>Média</option><option>Grave</option></select></label>
+     <label>Contrato<select id="ocCt"></select></label>
+     <label>Prefixo do veículo<input type="text" id="ocPref" list="prefs"></label>
+     <label style="grid-column:1/-1">Descrição<input type="text" id="ocDesc" required placeholder="O que aconteceu e o que foi feito"></label>
+     <label class="ok-chk"><input type="checkbox" id="ocFer">Teve ferido</label>
+     <button class="btn">Salvar ocorrência</button>
+    </form>
+    <p class="msg" id="ocMsg" role="status"></p>
+   </div>
+   <div class="card"><h3>Ocorrências registradas</h3><p class="note">Últimos 30 dias da garagem.</p><div class="scroll"><table class="stack" id="ocTab"></table></div></div>
+  </section>
+
+  <!-- MULTAS -->
+  <section class="view" id="v-multas">
+   <div class="card">
+    <h2>Lançar multa</h2><p class="note">A multa entra na lista da garagem com status “A pagar”. A diretoria acompanha pelo painel.</p>
+    <form class="mform" id="fMulta" style="margin-top:12px">
+     <label>Data da infração<input type="date" id="muData" required></label>
+     <label>Prefixo do veículo<input type="text" id="muPref" list="prefs" required></label>
+     <label style="grid-column:span 2;min-width:0">Infração<input type="text" id="muInf" list="infs" required></label>
+     <label>Valor (R$)<input type="text" inputmode="decimal" id="muVal" required></label>
+     <label class="ok-chk"><input type="checkbox" id="muMot" checked>Motorista identificado</label>
+     <button class="btn">Salvar multa</button>
+    </form>
+    <p class="msg" id="muMsg" role="status"></p>
+   </div>
+   <div class="card"><h3>Multas da garagem</h3><p class="note">Últimos 90 dias.</p><div class="scroll"><table class="stack" id="muTab"></table></div></div>
+  </section>
+
+  <!-- FROTA -->
+  <section class="view" id="v-frota">
+   <div class="card">
+    <h2>Frota da garagem</h2><p class="note">Atualize o km de cada veículo. Depois da revisão na oficina, toque em “Revisão feita” e confirme.</p>
+    <div id="frList" style="margin-top:8px"></div>
+    <p class="msg" id="frMsg" role="status"></p>
+   </div>
+   <div class="card">
+    <h2>Programar serviço na oficina</h2><p class="note">Revisões e consertos que vão acontecer. A diretoria vê a programação no painel.</p>
+    <form class="mform" id="fPg" style="margin-top:12px">
+     <label>Data<input type="date" id="pgData" required></label>
+     <label>Prefixo<input type="text" id="pgPref" list="prefs" required></label>
+     <label>Serviço<input type="text" id="pgServ" list="servs" required></label>
+     <label>Tipo<select id="pgTipo"><option>Preventiva</option><option>Corretiva</option></select></label>
+     <button class="btn">Programar</button>
+    </form>
+    <p class="msg" id="pgMsg" role="status"></p>
+    <div class="scroll" style="margin-top:10px"><table class="stack" id="pgTab"></table></div>
+   </div>
+  </section>
+ </main>
+ <nav class="bnav" aria-label="Seções"><a href="#lancar"><i></i>Lançar</a><a href="#atrasos"><i></i>Atrasos</a><a href="#ocorrencias"><i></i>Ocorrências</a><a href="#multas"><i></i>Multas</a><a href="#frota"><i></i>Frota</a></nav>
+</div>
+<datalist id="infs"><option>Avançar sinal vermelho</option><option>Excesso de velocidade até 20%</option><option>Excesso de velocidade acima de 20%</option><option>Estacionar em local proibido</option><option>Usar celular ao dirigir</option><option>Parar sobre a faixa de pedestres</option><option>Transitar em faixa exclusiva</option></datalist>
+<datalist id="prefs"></datalist>
+<datalist id="servs"><option>Revisão 10.000 km</option><option>Freios</option><option>Ar-condicionado</option><option>Elétrica</option><option>Troca de pneus</option><option>Suspensão</option><option>Funilaria</option></datalist>
+
+<script>/*SUPABASE*/</script>
+<script>/*DADOS*/</script>
+<script>
+{
+let EU=null; // quem entrou
+
+/* ---------- entrada ---------- */
+$('#verSenha').onclick=()=>{const i=$('#lSenha');i.type=i.type==='password'?'text':'password';$('#verSenha').textContent=i.type==='password'?'Mostrar':'Esconder'};
+$('#fLogin').addEventListener('submit',async e=>{e.preventDefault();const m=$('#loginMsg'),b=$('#bEntrar');m.textContent='';b.disabled=true;b.textContent='Entrando…';
+ try{await Dados.entrar($('#lEmail').value,$('#lSenha').value);$('#lSenha').value='';mostrar()}
+ catch(er){m.textContent=er.message;$('#lSenha').select()}finally{b.disabled=false;b.textContent='Entrar'}});
+$('#conta').onclick=()=>{const bx=$('#contaBox');bx.hidden=!bx.hidden;$('#conta').setAttribute('aria-expanded',!bx.hidden)};
+$('#sair').onclick=async()=>{if(Object.keys(L.edits).length&&!$('#sair').dataset.sure){$('#sair').dataset.sure=1;$('#sair').textContent='Tem coisa sem salvar. Sair mesmo assim?';return}await Dados.sair();location.hash='';location.reload()};
+$('#fSenha').addEventListener('submit',async e=>{e.preventDefault();const a=$('#ns1').value,b=$('#ns2').value,m=$('#nsMsg');
+ if(a.length<8){m.className='msg bad';m.textContent='A senha precisa ter pelo menos 8 caracteres.';return}if(a!==b){m.className='msg bad';m.textContent='As duas senhas não são iguais.';return}
+ try{await Dados.trocarMinhaSenha(a);m.className='msg ok';m.textContent='Senha trocada.';e.target.reset()}catch(er){m.className='msg bad';m.textContent=er.message}});
+
+function mostrar(){const p=Dados.perfil();$('#carregando').hidden=true;$('#login').hidden=!!p;$('#app').hidden=!p;
+ if(!p){EU=null;setTimeout(()=>$('#lEmail').focus(),50);return}
+ EU={nome:p.nome,email:p.email,garagem:p.garagem,admin:p.papel==='admin'};
+ if(EU.admin){const g=LS.get('tl_gar');L.gar=UN.includes(g)?g:(UN.includes(L.gar)?L.gar:UN[0]);
+  $('#gtag').innerHTML=`<i style="background:${UC[L.gar]}"></i><select id="gSel" aria-label="Garagem" style="min-height:38px;padding:4px 8px;font-weight:700">${UN.map(u=>`<option ${u===L.gar?'selected':''}>${u}</option>`).join('')}</select>`;
+  $('#gSel').onchange=e=>{if(Object.keys(L.edits).length){aviso('Salve ou desfaça o que foi alterado antes de trocar de garagem.','bad');e.target.value=L.gar;return}L.gar=e.target.value;LS.set('tl_gar',L.gar);mostrar()}}
+ else{L.gar=EU.garagem;$('#gtag').innerHTML=`<i style="background:${UC[EU.garagem]}"></i>${esc(EU.garagem)}`}
+ $('#wNome').textContent=EU.nome;$('#wEmail').textContent=EU.admin?'Diretoria':EU.email;
+ $('#contaInfo').textContent=`${EU.nome} · ${EU.email} · ${EU.admin?'diretoria':'gerente da garagem '+EU.garagem}`;
+ L.sig='';route()}
+Dados.aoConectar(ok=>{$('#conta').style.boxShadow=ok?'':'inset 0 0 0 2px var(--o)';$('#conta').title=ok?'Conectado':'Reconectando…'});
+
+/* ---------- navegação ---------- */
+const VIEWS=['lancar','atrasos','ocorrencias','multas','frota'];let view='lancar';
+function route(){view=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'lancar';for(const x of VIEWS)$('#v-'+x).classList.toggle('on',x===view);
+ $$('.tabs a,.bnav a').forEach(a=>{if(a.hash==='#'+view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});render()}
+addEventListener('hashchange',()=>{if(EU){route();scrollTo(0,0)}});
+function render(){if(!EU)return;if(!Dados.perfil()){mostrar();return}({lancar:renderLancar,atrasos:renderAtrasos,ocorrencias:renderOcorr,multas:renderMultas,frota:renderFrota})[view]()}
+Dados.aoMudar(render);
+
+/* ---------- lançar ---------- */
+const F=[
+ {g:'Operação',k:'atraso_medio_min',l:'Atraso médio (min)',t:'d'},{g:'Operação',k:'ocorrencias',l:'Ocorrências',t:'i'},{g:'Operação',k:'reclamacoes',l:'Reclamações',t:'i'},{g:'Operação',k:'acidentes',l:'Acidentes',t:'i'},{g:'Operação',k:'socorros',l:'Socorros na rota',t:'i'},
+ {g:'Pessoal',k:'motoristas',l:'Motoristas escalados',t:'i'},{g:'Pessoal',k:'faltas',l:'Faltas',t:'i'},{g:'Pessoal',k:'atestados',l:'Atestados',t:'i'},{g:'Pessoal',k:'horas_extras',l:'Horas extras (h)',t:'d'},
+ {g:'Frota',k:'km_rodado',l:'Km rodados',t:'i'},{g:'Frota',k:'diesel_l',l:'Diesel (litros)',t:'d'},{g:'Frota',k:'veiculos_parados',l:'Parados',t:'i'},
+ {g:'Manutenção (R$)',k:'preventiva',l:'Preventiva',t:'d'},{g:'Manutenção (R$)',k:'corretiva',l:'Corretiva',t:'d'},{g:'Manutenção (R$)',k:'pneus',l:'Pneus',t:'d'},
+ {g:'Observação',k:'observacao',l:'O que aconteceu no dia',t:'s'}];
+const L={gar:'',ate:'',n:LS.get('tl_n')||'7',mode:LS.get('tl_mode')||(innerWidth<900?'ficha':'planilha'),dia:'',edits:{},sig:''};
+function dias(){const ate=L.ate||today();const a=L.n==='mes'?ate.slice(0,8)+'01':addD(ate,-(+L.n-1));const r=[];for(let d=a;d<=ate;d=addD(d,1))r.push(d);return r}
+const docOf=d=>Dados.pega('lancamentos',d+'_'+slug(L.gar));
+const CW={v:'viagens',a:'atrasadas',n:'nao_realizadas'};
+function orig(d,k){const x=docOf(d);if(!x)return'';if(k.startsWith('ct:')){const[,id,w]=k.split(':');const c=x.contratos?.[id];return c?String(c[CW[w]]??''):''}const v=x[k];return v==null?'':typeof v==='number'?String(v).replace('.',','):String(v)}
+function val(d,k){const e=L.edits[d];return e&&k in e?e[k]:orig(d,k)}
+function rowCalc(d,cts){let v=0,a=0,n=0;for(const c of cts){v+=num(val(d,`ct:${c.id}:v`));a+=num(val(d,`ct:${c.id}:a`));n+=num(val(d,`ct:${c.id}:n`))}return{v,a,n,p:v?1-a/v:null}}
+function rowErr(d,cts){for(const c of cts)if(num(val(d,`ct:${c.id}:a`))>num(val(d,`ct:${c.id}:v`)))return`ct:${c.id}:a`;return''}
+function rowState(d){return L.edits[d]&&Object.keys(L.edits[d]).length?'e':docOf(d)?'s':''}
+function inp(d,k,t,cls=''){return`<input type="text" ${t==='s'?'':`inputmode="${t==='i'?'numeric':'decimal'}"`} class="${cls}" data-d="${d}" data-k="${esc(k)}" value="${esc(val(d,k))}" aria-label="${esc(k)} ${fd(d)}" ${d>today()?'disabled':''} autocomplete="off">`}
+function renderLancar(){
+ if(!L.ate)L.ate=today();$('#lAte').value=L.ate;$('#lAte').max=today();
+ $$('#lN button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.n===L.n));
+ $$('#lMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===L.mode));
+ const dl=dias();if(!dl.includes(L.dia))L.dia=dl.at(-1);
+ const sig=[L.gar,L.ate,L.n,L.mode,L.dia,ctsOf(L.gar).map(c=>c.id).join()].join('|');
+ if(sig===L.sig&&$('#lWrap').contains(document.activeElement)){refreshMarks();return}
+ L.sig=sig;
+ $('#lHelp').textContent=L.mode==='planilha'?'Cada linha é um dia. Digite e use Enter ou as setas para andar entre as células. Linhas em amarelo ainda não foram salvas.':'Escolha o dia e preencha a ficha. Bolinha verde: dia já lançado. Amarela: alterado e ainda não salvo.';
+ L.mode==='planilha'?drawSheet(dl):drawFicha(dl);
+ const ch=$('#lWrap .chips');if(ch){const sel=ch.querySelector('[aria-pressed=true]');ch.scrollLeft=sel?sel.offsetLeft-ch.clientWidth+sel.offsetWidth+20:ch.scrollWidth}
+ refreshMarks()}
+function drawSheet(dl){
+ const cts=ctsOf(L.gar);
+ const grp=[...cts.map(c=>({l:c.id==='GERAL'?'Viagens do dia':`${c.id} · ${c.segmento}`,n:3})),...['Operação','Pessoal','Frota','Manutenção (R$)','Observação'].map(g=>({l:g,n:F.filter(f=>f.g===g).length})),{l:'Resultado',n:1}];
+ const sub=[...cts.flatMap(()=>['Realizadas','Atrasadas','Não realizadas']),...F.map(f=>f.l),'Pontualidade'];
+ const starts=new Set();let i=0;for(const g of grp){starts.add(i);i+=g.n}
+ const body=dl.map(d=>{let j=0;const cell=(k,t,cl='')=>`<td class="${starts.has(j++)?'g0':''}">${inp(d,k,t,cl)}</td>`;
+  return`<tr data-d="${d}"><th class="dc" scope="row"><span class="st"></span>${wd(d)} ${fd(d)}<small></small></th>${cts.map(c=>cell(`ct:${c.id}:v`,'i')+cell(`ct:${c.id}:a`,'i')+cell(`ct:${c.id}:n`,'i')).join('')}${F.map(f=>cell(f.k,f.t,f.t==='s'?'wide':'')).join('')}<td class="calc g0" data-calc></td></tr>`}).join('');
+ $('#lWrap').innerHTML=`<div class="sheetw"><table class="sheet"><thead><tr><th class="dc" rowspan="2">Dia</th>${grp.map(g=>`<th colspan="${g.n}" class="g0">${esc(g.l)}</th>`).join('')}</tr><tr>${sub.map((s,k)=>`<th class="${starts.has(k)?'g0':''}">${esc(s)}</th>`).join('')}</tr></thead><tbody>${body}</tbody><tfoot><tr id="tot"></tr></tfoot></table></div>`}
+function drawTotals(dl,cts){const tr=$('#tot');if(!tr)return;const keys=[...cts.flatMap(c=>[`ct:${c.id}:v`,`ct:${c.id}:a`,`ct:${c.id}:n`]),...F.map(f=>f.k)];let tv=0,ta=0;for(const d of dl){const c=rowCalc(d,cts);tv+=c.v;ta+=c.a}
+ tr.innerHTML=`<td class="dc">Total</td>`+keys.map(k=>{if(k==='observacao')return'<td></td>';const f=F.find(x=>x.k===k);const vs=dl.map(d=>val(d,k)).filter(v=>!blank(v)).map(num);if(!vs.length)return'<td>—</td>';
+  const t=k==='atraso_medio_min'?vs.reduce((a,b)=>a+b,0)/vs.length:k==='motoristas'||k==='veiculos_parados'?vs.at(-1):vs.reduce((a,b)=>a+b,0);
+  return`<td>${['preventiva','corretiva','pneus'].includes(k)?brl(t):nf(t,f?.t==='d'?1:0)}${k==='atraso_medio_min'?' méd.':k==='motoristas'||k==='veiculos_parados'?' últ.':''}</td>`}).join('')+`<td>${tv?nf((1-ta/tv)*100,1)+'%':'—'}</td>`}
+function drawFicha(dl){
+ const cts=ctsOf(L.gar),d=L.dia;
+ const chips=`<div class="chips" role="group" aria-label="Dia">${dl.map(x=>`<button data-dia="${x}" aria-pressed="${x===d}"><small>${wd(x)}</small><b>${x.slice(8,10)}</b><span class="st"></span></button>`).join('')}</div>`;
+ const grp=g=>`<div class="fgrp"><h3>${g}</h3><div class="fg">${F.filter(f=>f.g===g).map(f=>`<label>${f.l}${inp(d,f.k,f.t)}</label>`).join('')}</div></div>`;
+ $('#lWrap').innerHTML=chips+`<div class="fgrp"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin:0">${wd(d)}, ${fd(d)} · viagens</h3><span class="pill neu" data-calc></span></div>
+  <div class="fg" style="margin-top:10px"><div class="ct lbl"><span>${cts[0].id==='GERAL'?'':'Contrato'}</span><span>Realizadas</span><span>Atrasadas</span><span>Não realizadas</span></div>${cts.map(k=>`<div class="ct"><span>${k.id==='GERAL'?'<b>Todas as viagens</b>':`<b>${esc(k.id)}</b> <span class="lbl">${esc(k.segmento)}</span>`}</span>${inp(d,`ct:${k.id}:v`,'i')}${inp(d,`ct:${k.id}:a`,'i')}${inp(d,`ct:${k.id}:n`,'i')}</div>`).join('')}</div></div>`+
+  ['Operação','Pessoal','Frota','Manutenção (R$)'].map(grp).join('')+`<div class="fgrp"><h3>Observação do dia</h3><textarea data-d="${d}" data-k="observacao" placeholder="Ex.: pneu furado no 1103 na Av. Brasil, 18 min de atraso." ${d>today()?'disabled':''}>${esc(val(d,'observacao'))}</textarea></div>`}
+function refreshMarks(){const cts=ctsOf(L.gar),dl=dias(),m=metas();
+ for(const d of dl){const st=rowState(d),tr=$(`.sheet tr[data-d="${d}"]`);
+  if(tr){tr.classList.toggle('dirty',st==='e');tr.querySelector('.st').className='st '+st;tr.querySelector('.dc small').textContent=st==='s'?'lançado':st==='e'?'não salvo':d>today()?'':'vazio';const c=rowCalc(d,cts);tr.querySelector('[data-calc]').textContent=c.p==null?'—':nf(c.p*100,1)+'%'}
+  const ch=$(`.chips [data-dia="${d}"] .st`);if(ch)ch.className='st '+st;
+  const ek=rowErr(d,cts);$$(`#lWrap input[data-d="${d}"]`).forEach(i=>i.classList.toggle('err',i.dataset.k===ek))}
+ const pc=$('.fgrp [data-calc]');if(pc){const c=rowCalc(L.dia,cts);pc.className='pill '+(c.p==null?'neu':c.p*100>=m.pontualidade?'ok':'bad');pc.textContent=c.p==null?'sem viagens ainda':nf(c.p*100,1)+'% no horário'}
+ drawTotals(dl,cts);updateBar()}
+$('#lWrap').addEventListener('input',e=>{const t=e.target,d=t.dataset.d,k=t.dataset.k;if(!d||!k)return;const e0=L.edits[d]??={};if(t.value===orig(d,k))delete e0[k];else e0[k]=t.value;if(!Object.keys(e0).length)delete L.edits[d];refreshMarks()});
+$('#lWrap').addEventListener('keydown',e=>{const t=e.target;if(t.tagName!=='INPUT')return;
+ if(!t.closest('.sheet')){if(e.key==='Enter'){e.preventDefault();const all=$$('#lWrap input:not(:disabled),#lWrap textarea:not(:disabled)');all[all.indexOf(t)+1]?.focus()}return}
+ const td=t.closest('td'),tr=td.parentElement,ci=[...tr.children].indexOf(td);let to=null;
+ if(e.key==='Enter'||e.key==='ArrowDown')to=tr.nextElementSibling?.children[ci];else if(e.key==='ArrowUp')to=tr.previousElementSibling?.children[ci];
+ else if(e.key==='ArrowRight'&&t.selectionStart===t.value.length)to=td.nextElementSibling;else if(e.key==='ArrowLeft'&&t.selectionStart===0)to=td.previousElementSibling;
+ const i=to?.querySelector?.('input:not(:disabled)');if(i){e.preventDefault();i.focus();i.select()}});
+$('#lWrap').addEventListener('focusin',e=>{if(e.target.tagName==='INPUT')e.target.select?.()});
+$('#lWrap').addEventListener('click',e=>{const b=e.target.closest('[data-dia]');if(!b)return;L.dia=b.dataset.dia;L.sig='';renderLancar()});
+$('#lAte').onchange=e=>{L.ate=!e.target.value||e.target.value>today()?today():e.target.value;L.sig='';renderLancar()};
+$('#lN').addEventListener('click',e=>{const n=e.target.dataset?.n;if(!n)return;L.n=n;LS.set('tl_n',n);L.sig='';renderLancar()});
+$('#lMode').addEventListener('click',e=>{const m=e.target.dataset?.m;if(!m)return;L.mode=m;LS.set('tl_mode',m);L.sig='';renderLancar()});
+function updateBar(){const n=Object.keys(L.edits).length,b=$('#lSalvar'),m=$('#lMsg');b.disabled=!n;b.textContent=n?`Salvar ${n} ${n>1?'dias':'dia'}`:'Salvar';$('#lDesf').hidden=!n;if(!m.dataset.keep){m.className='msg';m.textContent=n?'Alterações ainda não salvas.':'Nada alterado.'}}
+$('#lDesf').onclick=()=>{L.edits={};L.sig='';$('#lMsg').dataset.keep='';renderLancar()};
+$('#lSalvar').onclick=async()=>{const msg=$('#lMsg'),b=$('#lSalvar');msg.dataset.keep='1';const fail=t=>{msg.className='msg bad';msg.textContent=t};
+ const cts=ctsOf(L.gar),dl=Object.keys(L.edits).sort();
+ for(const d of dl){if(rowErr(d,cts))return fail(`${fd(d)}: atrasadas maior que as realizadas.`);const c=rowCalc(d,cts);if(!c.v&&!c.n)return fail(`${fd(d)}: lance as viagens do dia.`)}
+ const stamp=agora();let ok=0;b.disabled=true;msg.className='msg';msg.textContent='Salvando…';
+ try{for(const d of dl){const ct={};for(const c of cts)ct[c.id]={viagens:Math.round(num(val(d,`ct:${c.id}:v`))),atrasadas:Math.round(num(val(d,`ct:${c.id}:a`))),nao_realizadas:Math.round(num(val(d,`ct:${c.id}:n`)))};
+   const doc={data:d,unidade:L.gar,contratos:ct,viagens:0,atrasadas:0,nao_realizadas:0};for(const o of Object.values(ct)){doc.viagens+=o.viagens;doc.atrasadas+=o.atrasadas;doc.nao_realizadas+=o.nao_realizadas}
+   for(const f of F)doc[f.k]=f.t==='s'?String(val(d,f.k)).trim():num(val(d,f.k));
+   Object.assign(doc,{salvoEm:stamp,autor:EU.email,autorNome:EU.nome});
+   const edit=L.edits[d];delete L.edits[d];
+   if(await Dados.salva('lancamentos',`${d}_${slug(L.gar)}`,doc))ok++;else{L.edits[d]=edit;throw new Error('falhou')}}
+  msg.className='msg ok';msg.textContent=`Salvo às ${stamp.slice(11,16)}: ${ok} ${ok===1?'dia':'dias'}. O painel já mostra.`}
+ catch(er){fail(`${ok?ok+' salvo(s); ':''}não foi possível salvar o resto. O que está em amarelo não foi salvo; tente de novo.`)}
+ finally{b.disabled=false}
+ L.sig='';renderLancar();setTimeout(()=>{msg.dataset.keep=''},6000)};
+addEventListener('beforeunload',e=>{if(Object.keys(L.edits).length){e.preventDefault();e.returnValue=''}});
+
+/* ---------- listas da garagem ---------- */
+function prefsList(){$('#prefs').innerHTML=Dados.lista('frota').filter(([,f])=>f.unidade===L.gar).map(([,f])=>`<option value="${esc(f.prefixo)}">`).join('')}
+function ctSelect(sel){const v=sel.value;sel.innerHTML=ctsOf(L.gar).map(c=>`<option value="${esc(c.id)}">${c.id==='GERAL'?'Sem contrato':esc(c.id+' · '+c.segmento)}</option>`).join('');if(v)sel.value=v}
+const okMsg=(id,ok,t)=>{const m=$(id);m.className='msg '+(ok?'ok':'bad');m.textContent=t};
+function apagavel(col,id,x){return x.autor===EU.email&&x.data>=addD(today(),-2)?`<button class="btn alt mini" data-del="${col}:${esc(id)}">Apagar</button>`:''}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Confirmar';b.className='btn or mini';return}const[c,id]=b.dataset.del.split(':');Dados.apaga(c,id)});
+
+/* ---------- atrasos ---------- */
+function renderAtrasos(){if(!$('#atData').value)$('#atData').value=today();$('#atData').max=today();prefsList();ctSelect($('#atCt'));
+ if(!$('#atTurno').options.length)$('#atTurno').innerHTML=TURNOS.map(t=>`<option>${t}</option>`).join('');
+ if(!$('#atMot').options.length)$('#atMot').innerHTML=MOTIVOS.map(t=>`<option>${t}</option>`).join('');
+ const xs=Dados.lista('atrasos').filter(([,x])=>x.unidade===L.gar&&x.data>=addD(today(),-30)).sort((a,b)=>b[1].data.localeCompare(a[1].data)||(b[1].salvoEm||'').localeCompare(a[1].salvoEm||''));
+ $('#atTab').innerHTML=xs.length?`<thead><tr><th>Data</th><th>Turno</th><th>Contrato</th><th>Prefixo</th><th>Minutos</th><th class="t">Motivo</th><th class="t">O que aconteceu</th><th></th></tr></thead><tbody>${xs.map(([id,x])=>`<tr><td>${fd(x.data)}</td><td>${esc(x.turno)}</td><td>${esc(x.contrato==='GERAL'?'—':x.contrato)}</td><td>${esc(x.prefixo||'—')}</td><td>${nf(x.minutos)}</td><td class="t">${esc(x.motivo)}</td><td class="t">${esc(x.descricao||'')}${x.cliente_reclamou?' <span class="pill bad">cliente reclamou</span>':''}</td><td>${apagavel('atrasos',id,x)}</td></tr>`).join('')}</tbody>`:'<tbody><tr><td style="border:0"><div class="vazio">Nenhum atraso registrado nos últimos 30 dias.</div></td></tr></tbody>'}
+$('#fAtr').addEventListener('submit',async e=>{e.preventDefault();const d=$('#atData').value,mi=Math.round(num($('#atMin').value));
+ if(!d||d>today())return okMsg('#atMsg',0,'Confira a data.');if(!mi)return okMsg('#atMsg',0,'Informe os minutos de atraso.');
+ try{if(!await Dados.novo('atrasos',{data:d,unidade:L.gar,contrato:$('#atCt').value,turno:$('#atTurno').value,prefixo:$('#atPref').value.trim(),minutos:mi,motivo:$('#atMot').value,descricao:$('#atDesc').value.trim(),cliente_reclamou:$('#atCli').checked,salvoEm:agora(),autor:EU.email,autorNome:EU.nome}))return okMsg('#atMsg',0,'Não foi salvo. Tente de novo.');
+  okMsg('#atMsg',1,`Atraso de ${mi} min salvo.`);for(const i of ['#atPref','#atMin','#atDesc'])$(i).value='';$('#atCli').checked=false;renderAtrasos()}catch(er){okMsg('#atMsg',0,'Não foi possível salvar.')}});
+
+/* ---------- ocorrências ---------- */
+function renderOcorr(){if(!$('#ocData').value)$('#ocData').value=today();$('#ocData').max=today();prefsList();ctSelect($('#ocCt'));
+ if(!$('#ocTipo').options.length)$('#ocTipo').innerHTML=TIPOS_OC.map(t=>`<option>${t}</option>`).join('');
+ const xs=Dados.lista('ocorrencias').filter(([,x])=>x.unidade===L.gar&&x.data>=addD(today(),-30)).sort((a,b)=>(b[1].data+(b[1].hora||'')).localeCompare(a[1].data+(a[1].hora||'')));
+ $('#ocTab').innerHTML=xs.length?`<thead><tr><th>Data</th><th>Hora</th><th class="t">Tipo</th><th>Gravidade</th><th>Prefixo</th><th class="t">Descrição</th><th></th></tr></thead><tbody>${xs.map(([id,x])=>`<tr><td>${fd(x.data)}</td><td>${esc(x.hora||'—')}</td><td class="t">${esc(x.tipo)}</td><td><span class="pill ${x.gravidade==='Grave'?'bad':x.gravidade==='Média'?'att':'neu'}">${esc(x.gravidade)}</span></td><td>${esc(x.prefixo||'—')}</td><td class="t">${esc(x.descricao)}${x.ferido?' <span class="pill bad">teve ferido</span>':''}</td><td>${apagavel('ocorrencias',id,x)}</td></tr>`).join('')}</tbody>`:'<tbody><tr><td style="border:0"><div class="vazio">Nenhuma ocorrência registrada nos últimos 30 dias.</div></td></tr></tbody>'}
+$('#fOc').addEventListener('submit',async e=>{e.preventDefault();const d=$('#ocData').value,desc=$('#ocDesc').value.trim();
+ if(!d||d>today())return okMsg('#ocMsg',0,'Confira a data.');if(!desc)return okMsg('#ocMsg',0,'Descreva o que aconteceu.');
+ try{if(!await Dados.novo('ocorrencias',{data:d,hora:$('#ocHora').value,unidade:L.gar,tipo:$('#ocTipo').value,gravidade:$('#ocGrav').value,contrato:$('#ocCt').value,prefixo:$('#ocPref').value.trim(),descricao:desc,ferido:$('#ocFer').checked,salvoEm:agora(),autor:EU.email,autorNome:EU.nome}))return okMsg('#ocMsg',0,'Não foi salvo. Tente de novo.');
+  okMsg('#ocMsg',1,'Ocorrência salva.');for(const i of ['#ocPref','#ocDesc','#ocHora'])$(i).value='';$('#ocFer').checked=false;renderOcorr()}catch(er){okMsg('#ocMsg',0,'Não foi possível salvar.')}});
+
+/* ---------- multas ---------- */
+function renderMultas(){if(!$('#muData').value)$('#muData').value=today();$('#muData').max=today();prefsList();
+ const ms=Dados.lista('multas').filter(([,m])=>m.unidade===L.gar&&m.data>=addD(today(),-90)).sort((a,b)=>b[1].data.localeCompare(a[1].data));
+ $('#muTab').innerHTML=ms.length?`<thead><tr><th>Data</th><th>Prefixo</th><th class="t">Infração</th><th>Valor</th><th>Status</th></tr></thead><tbody>${ms.map(([,m])=>`<tr><td>${fd(m.data)}</td><td>${esc(m.prefixo)}</td><td class="t">${esc(m.infracao)}</td><td>${brl(m.valor,2)}</td><td><span class="pill ${m.status==='Paga'?'ok':m.status==='Em recurso'?'att':'bad'}">${esc(m.status)}</span></td></tr>`).join('')}</tbody>`:'<tbody><tr><td style="border:0"><div class="vazio">Nenhuma multa lançada nos últimos 90 dias.</div></td></tr></tbody>'}
+$('#fMulta').addEventListener('submit',async e=>{e.preventDefault();const m=$('#muMsg'),v=num($('#muVal').value),d=$('#muData').value;
+ if(!d||d>today()){m.className='msg bad';m.textContent='Confira a data.';return}
+ if(!v){m.className='msg bad';m.textContent='Informe o valor da multa.';return}
+ try{if(!await Dados.novo('multas',{data:d,unidade:L.gar,prefixo:$('#muPref').value.trim(),infracao:$('#muInf').value.trim(),valor:v,motorista_identificado:$('#muMot').checked,status:'A pagar',salvoEm:agora(),autor:EU.email,autorNome:EU.nome})){m.className='msg bad';m.textContent='Não foi salvo. Tente de novo.';return}
+  m.className='msg ok';m.textContent=`Multa do ${$('#muPref').value.trim()} salva.`;$('#muPref').value='';$('#muInf').value='';$('#muVal').value='';$('#muMot').checked=true;renderMultas()}
+ catch(er){m.className='msg bad';m.textContent='Não foi possível salvar.'}});
+
+/* ---------- frota ---------- */
+function renderFrota(){prefsList();if(!$('#pgData').value)$('#pgData').value=today();
+ const pg=Dados.lista('programacao').filter(([,p])=>p.unidade===L.gar&&(p.status!=='Concluída'||p.data>=addD(today(),-15))).sort((a,b)=>(a[1].status==='Concluída')-(b[1].status==='Concluída')||a[1].data.localeCompare(b[1].data));
+ $('#pgTab').innerHTML=pg.length?`<thead><tr><th>Data</th><th>Prefixo</th><th class="t">Serviço</th><th>Tipo</th><th>Situação</th></tr></thead><tbody>${pg.map(([id,p])=>`<tr><td>${fd(p.data)}${p.data<today()&&p.status!=='Concluída'?' <span class="sx v">atrasado</span>':''}</td><td>${esc(p.prefixo)}</td><td class="t">${esc(p.servico)}</td><td>${esc(p.tipo)}</td><td>${p.status==='Concluída'?'<span class="sx e">Concluída</span>':`<button class="btn alt mini" data-conc="${esc(id)}">Concluir</button>`}</td></tr>`).join('')}</tbody>`:'<tbody><tr><td style="border:0"><div class="vazio">Nada programado para esta garagem.</div></td></tr></tbody>';
+ if($('#frList').contains(document.activeElement))return;
+ const fr=Dados.lista('frota').filter(([,f])=>f.unidade===L.gar).map(([id,f])=>({id,f,...frotaStatus(f)})).sort((a,b)=>({v:0,p:1,e:2}[a.st]-{v:0,p:1,e:2}[b.st])||a.falta-b.falta);
+ $('#frList').innerHTML=fr.length?fr.map(r=>`<div class="vcard"><div><b style="font-family:'Plus Jakarta Sans',Inter,sans-serif;font-size:17px">${esc(r.f.prefixo)}</b> <span class="lbl">${esc(r.f.tipo)}</span><br><span class="sx ${r.st}">${stTxt[r.st]}${r.st==='p'?' · faltam '+nf(r.falta)+' km':r.st==='v'?' · passou '+nf(-r.falta)+' km':''}</span> <span class="lbl">${nf(r.desde)} km desde a revisão</span></div>
+  <div class="r"><label class="lbl" style="display:flex;align-items:center;gap:6px">Km atual <input class="km" type="text" inputmode="numeric" data-km="${esc(r.id)}" value="${esc(r.f.km_atual)}" aria-label="Km atual ${esc(r.f.prefixo)}"></label><button class="btn alt mini" data-rev="${esc(r.id)}">Revisão feita</button></div></div>`).join(''):'<div class="vazio">Nenhum veículo cadastrado para esta garagem. A diretoria cadastra no painel, em Manutenção.</div>'}
+$('#frList').addEventListener('change',e=>{const id=e.target.dataset.km;if(!id)return;const f=Dados.pega('frota',id),v=Math.round(num(e.target.value)),m=$('#frMsg');if(!f)return;
+ if(v<num(f.km_atual)){m.className='msg bad';m.textContent=`O km do ${f.prefixo} não pode ser menor que o já lançado (${nf(f.km_atual)}).`;e.target.value=f.km_atual;return}
+ if(v===num(f.km_atual))return;Dados.atualiza('frota',id,{km_atual:v,kmEm:agora(),kmPor:EU.email});m.className='msg ok';m.textContent=`Km do ${f.prefixo} atualizado.`});
+$('#frList').addEventListener('focusout',()=>setTimeout(()=>{if(!$('#frList').contains(document.activeElement))renderFrota()},200));
+$('#frList').addEventListener('click',e=>{const b=e.target.closest('[data-rev]');if(!b)return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Confirmar revisão';b.className='btn or mini';return}
+ const f=Dados.pega('frota',b.dataset.rev);Dados.atualiza('frota',b.dataset.rev,{km_ultima_revisao:num(f.km_atual),data_ultima_revisao:today(),revisaoPor:EU.email});$('#frMsg').className='msg ok';$('#frMsg').textContent=`Revisão do ${f.prefixo} registrada.`});
+
+$('#pgTab').addEventListener('click',e=>{const b=e.target.closest('[data-conc]');if(b)Dados.atualiza('programacao',b.dataset.conc,{status:'Concluída',concluidoEm:today(),concluidoPor:EU.email})});
+$('#fPg').addEventListener('submit',async e=>{e.preventDefault();const d=$('#pgData').value,pref=$('#pgPref').value.trim(),sv=$('#pgServ').value.trim();if(!d||!pref||!sv)return okMsg('#pgMsg',0,'Preencha data, prefixo e serviço.');
+ try{if(!await Dados.novo('programacao',{data:d,prefixo:pref,unidade:L.gar,servico:sv,tipo:$('#pgTipo').value,status:'Programada',autor:EU.email,autorNome:EU.nome}))return okMsg('#pgMsg',0,'Não foi salvo. Tente de novo.');okMsg('#pgMsg',1,`Serviço no ${pref} programado para ${fd(d)}.`);$('#pgPref').value='';$('#pgServ').value=''}catch(er){okMsg('#pgMsg',0,'Não foi possível salvar.')}});
+Dados.iniciar().then(mostrar,er=>{$('#carregando').textContent='Não foi possível conectar ao banco: '+Dados.traduz(er)+' Recarregue a página.'});
+}
+</script>
+</body>
+</html>
