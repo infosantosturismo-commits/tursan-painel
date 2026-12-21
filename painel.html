@@ -85,7 +85,8 @@ aside .logo{width:150px;margin:0 0 22px 10px}
  .bnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);z-index:30;padding-bottom:env(safe-area-inset-bottom)}
  .bnav a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 2px;font-size:11.5px;color:var(--mut);text-decoration:none;font-weight:600;min-height:54px;justify-content:center}
  .bnav a i{width:22px;height:5px;border-radius:3px;background:var(--sv2)}
- .bnav a[aria-current=page]{color:var(--gd)}.bnav a[aria-current=page] i{background:var(--g)}
+ .bnav a[aria-current=page]{color:var(--gd)}
+ #app[hidden]~.bnav{display:none}.bnav a[aria-current=page] i{background:var(--g)}
  body{padding-bottom:70px}
 }
 main{padding:24px clamp(14px,2.6vw,32px) 60px;display:flex;flex-direction:column;gap:18px;max-width:1500px}
@@ -150,6 +151,17 @@ body.leitura .soAdmin{display:none!important}
    <label>Senha<span class="senha"><input type="password" id="lSenha" autocomplete="current-password" required><button type="button" class="verS">Mostrar</button></span></label>
    <button class="btn" id="bEntrar">Entrar</button>
    <p class="msg bad" id="loginMsg" role="alert" style="margin:0"></p>
+   <button type="button" class="btn alt" id="bTenhoCod">Tenho um código para criar a senha</button>
+  </form>
+  <form class="card" id="fCod" hidden autocomplete="off">
+   <p style="margin:0"><b>Criar senha nova com código.</b> Use o código que a diretoria passou. Ele vale uma vez só, por 24 horas.</p>
+   <label>E-mail<input type="email" id="cEmail" autocomplete="username" required></label>
+   <label>Código<input type="text" id="cCod" placeholder="XXXXX-XXXXX" autocapitalize="characters" spellcheck="false" required></label>
+   <label>Nova senha (mín. 8)<span class="senha"><input type="password" id="cSenha" autocomplete="new-password" minlength="8" required><button type="button" class="verS">Mostrar</button></span></label>
+   <label>Repita a nova senha<input type="password" id="cSenha2" autocomplete="new-password" minlength="8" required></label>
+   <button class="btn or" id="bCod">Criar senha e entrar</button>
+   <button type="button" class="btn alt" id="bVoltaLogin">Voltar</button>
+   <p class="msg bad" id="codMsg" role="alert" style="margin:0"></p>
   </form>
   <form class="card" id="fPrim" hidden autocomplete="off">
    <p style="margin:0"><b>Primeiro acesso.</b> Ainda não existe ninguém da diretoria cadastrado. Crie agora a sua conta: ela vai poder cadastrar os gerentes, os contratos e as metas.</p>
@@ -640,14 +652,15 @@ let ACS=null,acsCarregando=false;
 async function carregaAcessos(forca){if(!Dados.ehAdmin()||(ACS&&!forca)||acsCarregando){if(ACS)desenhaAcessos();return}acsCarregando=true;
  try{ACS=(await Dados.acessos({acao:'listar'})).perfis}catch(er){$('#gerentes').innerHTML=`<div class="vazio">${esc(er.message)}</div>`}finally{acsCarregando=false}desenhaAcessos()}
 function desenhaAcessos(){if(!ACS||$('#gerentes').contains(document.activeElement))return;const eu=Dados.perfil()?.user_id;
- $('#gerentes').innerHTML=ACS.length?ACS.map(g=>`<div class="pp"><span class="n"><b>${esc(g.nome)}</b><span class="lbl">${esc(g.email)}</span></span><span class="pill neu"><span class="dot" style="color:${g.papel==='admin'?'#FF6E00':UC[g.garagem]||'#999'}"></span>${g.papel==='admin'?'Diretoria':esc(g.garagem)}</span><span class="lbl">${g.ultimo_acesso?'último acesso '+new Date(g.ultimo_acesso).toLocaleDateString('pt-BR'):'ainda não entrou'}</span>${g.user_id===eu?'<span class="lbl">(você)</span>':`${g.conta_criada_aqui?`<input type="password" placeholder="Nova senha" data-ns="${esc(g.user_id)}" aria-label="Nova senha para ${esc(g.nome)}" style="width:150px" autocomplete="new-password"><button class="btn alt mini" data-tr="${esc(g.user_id)}">Trocar senha</button>`:'<span class="lbl">usa a senha de outro sistema</span>'}<button class="btn alt mini" data-rg="${esc(g.user_id)}">Tirar acesso</button>`}</div>`).join(''):'<div class="vazio">Ninguém cadastrado ainda.</div>'}
+ $('#gerentes').innerHTML=ACS.length?ACS.map(g=>`<div class="pp"><span class="n"><b>${esc(g.nome)}</b><span class="lbl">${esc(g.email)}</span></span><span class="pill neu"><span class="dot" style="color:${g.papel==='admin'?'#FF6E00':UC[g.garagem]||'#999'}"></span>${g.papel==='admin'?'Diretoria':esc(g.garagem)}</span><span class="lbl">${g.ultimo_acesso?'último acesso '+new Date(g.ultimo_acesso).toLocaleDateString('pt-BR'):'ainda não entrou'}</span>${g.user_id===eu?'<span class="lbl">(você)</span>':`${g.conta_criada_aqui?`<input type="password" placeholder="Nova senha" data-ns="${esc(g.user_id)}" aria-label="Nova senha para ${esc(g.nome)}" style="width:150px" autocomplete="new-password"><button class="btn alt mini" data-tr="${esc(g.user_id)}">Trocar senha</button>`:'<span class="lbl">usa a senha de outro sistema</span>'}<button class="btn alt mini" data-gc="${esc(g.user_id)}" data-gn="${esc(g.nome)}">Gerar código de senha</button><button class="btn alt mini" data-rg="${esc(g.user_id)}">Tirar acesso</button>`}</div>`).join(''):'<div class="vazio">Ninguém cadastrado ainda.</div>'}
 $('#fGer').addEventListener('submit',async e=>{e.preventDefault();const nome=$('#gNome').value.trim(),email=$('#gMail').value.trim().toLowerCase(),senha=$('#gSenha').value,g=$('#gGar').value,b=e.target.querySelector('button');
  if(!nome||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return msg('#gMsg',0,'Confira o nome e o e-mail.');
  b.disabled=true;b.textContent='Cadastrando…';
  try{const r=await Dados.acessos({acao:'criar',nome,email,senha,papel:g==='__admin'?'admin':'gerente',garagem:g==='__admin'?null:g});e.target.reset();$('#gGar').value=g;
   msg('#gMsg',1,r.contaExistente?`${nome} já tinha conta com esse e-mail (de outro sistema) e foi liberado. Ele entra com a senha que já usa.`:`${nome} cadastrado. Passe para ele o e-mail e a senha inicial; ele pode trocar a senha no app.`);await carregaAcessos(true)}
  catch(er){msg('#gMsg',0,er.message)}finally{b.disabled=false;b.textContent='Cadastrar'}});
-$('#gerentes').addEventListener('click',async e=>{const tr=e.target.dataset?.tr,rg=e.target.dataset?.rg;
+$('#gerentes').addEventListener('click',async e=>{const tr=e.target.dataset?.tr,rg=e.target.dataset?.rg,gc=e.target.dataset?.gc;
+ if(gc){try{const r=await Dados.acessos({acao:'gerar_codigo',user_id:gc});msg('#gMsg',1,`Código de ${e.target.dataset.gn}: ${r.codigo} (vale uma vez, por 24 horas). Ele abre o painel, clica em "Tenho um código para criar a senha" e cria a senha nova.${r.outroSistema?' Atenção: essa conta também é usada em outro sistema, e a senha nova vale lá também.':''}`)}catch(er){msg('#gMsg',0,er.message)}return}
  if(tr){const s=$(`[data-ns="${CSS.escape(tr)}"]`).value;if(s.length<8)return msg('#gMsg',0,'A nova senha precisa ter pelo menos 8 caracteres.');
   try{await Dados.acessos({acao:'senha',user_id:tr,senha:s});$(`[data-ns="${CSS.escape(tr)}"]`).value='';msg('#gMsg',1,'Senha trocada.')}catch(er){msg('#gMsg',0,er.message)}}
  if(rg){if(!e.target.dataset.sure){e.target.dataset.sure=1;e.target.textContent='Confirmar';e.target.className='btn or mini';return}
@@ -675,15 +688,24 @@ Dados.aoMudar(renderAll);
 document.addEventListener('click',e=>{const v=e.target.closest('.verS');if(v){const i=v.previousElementSibling;i.type=i.type==='password'?'text':'password';v.textContent=i.type==='password'?'Mostrar':'Esconder'}});
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-sair]'))return;await Dados.sair();location.hash='';location.reload()});
 async function telaEntrada(){$('#carregando').hidden=true;$('#app').hidden=true;$('#login').hidden=false;
- try{const tem=await Dados.existeAdmin();$('#fPrim').hidden=tem;$('#fLogin').hidden=!tem;if(!tem){$('#lSub').textContent='Configuração inicial do painel.';$('#pNome').focus()}else $('#lEmail').focus()}catch(er){$('#loginMsg').textContent=er.message}}
+ try{const tem=await Dados.existeAdmin();$('#fPrim').hidden=tem;$('#fLogin').hidden=!tem;if(!tem){$('#lSub').textContent='Configuração inicial do painel.';$('#pNome').focus()}else if(location.hash==='#codigo')mostraCod(true);else $('#lEmail').focus()}catch(er){$('#loginMsg').textContent=er.message}}
 function abrir(){const p=Dados.perfil();$('#carregando').hidden=true;$('#login').hidden=true;$('#app').hidden=false;document.body.classList.toggle('leitura',p.papel!=='admin');
  $('#meNome').textContent=p.nome;$('#mePapel').textContent=p.papel==='admin'?'Diretoria':'Gerente · '+p.garagem;
  if(p.papel!=='admin'&&S.view==='ajustes')location.hash='#geral';route()}
 $('#fLogin').addEventListener('submit',async e=>{e.preventDefault();const m=$('#loginMsg'),b=$('#bEntrar');m.textContent='';b.disabled=true;b.textContent='Entrando…';
  try{await Dados.entrar($('#lEmail').value,$('#lSenha').value);$('#lSenha').value='';abrir()}catch(er){m.textContent=er.message}finally{b.disabled=false;b.textContent='Entrar'}});
+function mostraCod(on){$('#fCod').hidden=!on;$('#fLogin').hidden=on;if(on){$('#cEmail').value=$('#lEmail').value;($('#cEmail').value?$('#cCod'):$('#cEmail')).focus()}}
+$('#bTenhoCod').addEventListener('click',()=>mostraCod(true));
+$('#bVoltaLogin').addEventListener('click',()=>mostraCod(false));
+$('#fCod').addEventListener('submit',async e=>{e.preventDefault();const m=$('#codMsg'),b=$('#bCod'),email=$('#cEmail').value.trim().toLowerCase(),senha=$('#cSenha').value;m.className='msg bad';m.textContent='';
+ if(senha.length<8)return m.textContent='A nova senha precisa ter pelo menos 8 caracteres.';
+ if(senha!==$('#cSenha2').value)return m.textContent='As duas senhas não são iguais.';
+ b.disabled=true;b.textContent='Criando…';
+ try{await Dados.acessos({acao:'usar_codigo',email,codigo:$('#cCod').value,senha});$('#cSenha').value=$('#cSenha2').value='';$('#cCod').value='';await Dados.entrar(email,senha);abrir()}
+ catch(er){m.textContent=er.message}finally{b.disabled=false;b.textContent='Criar senha e entrar'}});
 $('#fPrim').addEventListener('submit',async e=>{e.preventDefault();const m=$('#primMsg'),b=$('#bPrim'),email=$('#pEmail').value.trim().toLowerCase(),senha=$('#pSenha').value;m.textContent='';b.disabled=true;b.textContent='Criando…';
  try{const r=await Dados.acessos({acao:'primeiro_admin',nome:$('#pNome').value.trim(),email,senha});
-  if(r.contaExistente){m.className='msg ok';m.textContent='Esse e-mail já tinha conta em outro sistema e virou diretoria aqui. Entre com a senha que você já usa.';$('#fPrim').hidden=true;$('#fLogin').hidden=false;$('#lEmail').value=email;return}
+  if(r.contaExistente){m.className='msg ok';m.textContent='Esse e-mail já tinha conta em outro sistema e virou diretoria aqui. Entre com a senha que você já usa. Se não souber, peça um código de senha para outra pessoa da diretoria.';$('#fPrim').hidden=true;$('#fLogin').hidden=false;$('#lEmail').value=email;return}
   await Dados.entrar(email,senha);$('#pSenha').value='';abrir()}catch(er){m.className='msg bad';m.textContent=er.message}finally{b.disabled=false;b.textContent='Criar minha conta da diretoria'}});
 Dados.iniciar().then(p=>p?abrir():telaEntrada(),er=>{$('#carregando').textContent='Não foi possível conectar ao banco: '+Dados.traduz(er)+' Recarregue a página.'});
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(renderAll,200)});
