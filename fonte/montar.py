@@ -1,12 +1,12 @@
-import base64,sys,os
-src,dist=sys.argv[1],sys.argv[2]
-css=open(f'{src}/comum.css').read(); dados=open(f'{src}/dados.js').read()
-chart=open('/home/claude/testenv/node_modules/chart.js/dist/chart.umd.js').read()
-sb=open('/home/claude/testenv/node_modules/@supabase/supabase-js/dist/umd/supabase.js').read()
-assert '</script' not in sb.lower()
-assert '</script' not in chart.lower()
-logo='data:image/png;base64,'+base64.b64encode(open('/home/claude/painel/logo_laranja.png','rb').read()).decode()
+# monta painel.html e lancamento.html a partir da pasta fonte:  python3 montar.py fonte .
+import sys
+src,dst=sys.argv[1],sys.argv[2]
+L=lambda f:open(f'{src}/{f}',encoding='utf-8').read()
+SB='<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>'
+CH='<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>'
+if len(sys.argv)>3 and sys.argv[3]=='teste': SB='<script src="mock.js"></script>'; CH='<script src="chart.umd.js"></script>'
 for f in ['painel.html','lancamento.html']:
-    h=open(f'{src}/{f}').read()
-    h=h.replace('/*COMUM*/',css).replace('/*DADOS*/',dados).replace('/*CHARTJS*/',chart).replace('/*SUPABASE*/',sb).replace('src="LOGO"',f'src="{logo}"')
-    open(f'{dist}/{f}','w').write(h); print(f, len(h)//1024,'KB')
+    h=L(f)
+    for a,b in [('/*COMUM*/',L('comum.css')),('/*MODCSS*/',L('modulos.css')),('/*MODHTML*/',L('modulos.html')),('/*MODULOS*/',L('modulos.js')),('/*IMPORTAR*/',L('importar.js')),('/*DEMO*/',L('demo.js')),
+                ('<script>/*SUPABASE*/</script>',SB),('<script>/*CHARTJS*/</script>',CH),('/*DADOS*/',L('dados.js')),('src="LOGO"','src="logo.png"')]: h=h.replace(a,b)
+    open(f'{dst}/{f}','w',encoding='utf-8').write(h); print(f,len(h)//1024,'KB')

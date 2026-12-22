@@ -1,0 +1,39 @@
+  <!-- ================= PENDÊNCIAS E AÇÕES ================= -->
+  <section class="view" id="v-pendencias">
+   <div class="top"><div><h1>Pendências e ações</h1><p id="peSub"></p></div></div>
+   <div class="kpis" id="peK"></div>
+   <div class="card"><h3>Precisa de atenção agora</h3><p class="note">O sistema junta sozinho o que venceu, o que está para vencer e o que falta lançar. Transforme em ação para ter um responsável e um prazo.</p><div id="peLista" style="margin-top:8px"></div></div>
+   <div class="card"><div class="fbar"><h3>Ações combinadas</h3><div class="seg" id="acFil" role="group" aria-label="Situação das ações"><button data-f="ab" aria-pressed="true">Abertas</button><button data-f="ok" aria-pressed="false">Concluídas</button></div></div>
+    <div class="scroll"><table class="stack" id="acTab"></table></div>
+    <form class="add soAdmin" id="fAc"><label style="grid-column:span 2">O que precisa ser feito<input type="text" id="acT" required></label><label>Responsável<input type="text" id="acR" list="pessoas" required></label><label>Garagem<select id="acG"></select></label><label>Prazo<input type="date" id="acP" required></label><button class="btn">Criar ação</button></form>
+    <p class="msg" id="acMsg" role="status"></p></div>
+  </section>
+
+  <!-- ================= ATENDIMENTO ================= -->
+  <section class="view" id="v-atendimento">
+   <div class="top"><div><h1>Atendimento</h1><p id="atdSub"></p></div><div class="perw" data-per></div></div>
+   <div class="kpis k4" id="atdK"></div>
+   <div class="row2">
+    <div class="card"><h3>Chamados por tipo</h3><p class="note">Abertos no período.</p><div class="bars" id="atdTipo"></div></div>
+    <div class="card"><h3>Chamados por contrato</h3><p class="note">Laranja: fora do prazo. Verde: no prazo.</p><div class="bars" id="atdCt"></div></div>
+   </div>
+   <div class="card"><h3>Chamados em aberto</h3><p class="note">Os vencidos aparecem primeiro e continuam na lista até serem encerrados, mesmo fora do período escolhido.</p><div class="scroll"><table class="stack" id="atdAb"></table></div>
+    <details class="soAdmin" style="margin-top:8px"><summary>Abrir um chamado</summary>
+    <form class="add" id="fChm" style="margin-top:4px"><label>Garagem<select id="chG"></select></label><label>Contrato<select id="chC"></select></label><label>Tipo<select id="chT"></select></label><label>Prioridade<select id="chP"></select></label><label>Quem pediu<input type="text" id="chS"></label><label>Responsável<input type="text" id="chR" list="pessoas"></label><label style="grid-column:1/-1">Assunto<input type="text" id="chA" required></label><button class="btn">Abrir chamado</button></form></details>
+    <p class="msg" id="chMsg" role="status"></p></div>
+   <div class="card"><h3>Encerrados no período</h3><div class="scroll"><table class="stack" id="atdEn"></table></div></div>
+  </section>
+
+  <!-- ================= REUNIÕES ================= -->
+  <section class="view" id="v-reunioes">
+   <div id="reLista">
+    <div class="top"><div><h1>Reuniões</h1><p>A pauta sai pronta dos números do painel. No fim, a ata e as ações também.</p></div></div>
+    <div class="card" id="reProx" style="margin-top:18px"></div>
+    <div class="card soAdmin" style="margin-top:14px"><h3>Marcar reunião</h3>
+     <form class="add" id="fRe"><label style="grid-column:span 2">Título<input type="text" id="reT" value="Reunião de resultado" required></label><label>Data<input type="date" id="reD" required></label><label>Hora<input type="time" id="reH" value="09:00" required></label><label>Assunto de<select id="reG"></select></label><label style="grid-column:1/-1">Participantes (separe por vírgula)<input type="text" id="rePa" placeholder="João, gerente de Paciência, gerente de Curicica"></label><label style="grid-column:1/-1">Link da sala de vídeo (Google Meet, Teams ou Zoom)<span style="display:flex;gap:8px;flex-wrap:wrap"><input type="url" id="reL" placeholder="https://meet.google.com/..." style="flex:1;min-width:200px"><a class="btn alt" href="https://meet.google.com/new" target="_blank" rel="noopener">Criar sala no Google Meet</a></span></label><label class="chk"><input type="checkbox" id="reV" checked>Gerentes podem ver a pauta e a ata</label><button class="btn">Marcar reunião</button></form>
+     <p class="msg" id="reMsg" role="status"></p></div>
+    <div class="card" style="margin-top:14px"><h3>Reuniões feitas</h3><div class="scroll"><table class="stack" id="reTab"></table></div></div>
+   </div>
+   <div id="reSala" hidden></div>
+   <div id="reAta" hidden></div>
+  </section>

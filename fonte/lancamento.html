@@ -7,7 +7,9 @@
 <title>Tursan · Lançamento das garagens</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
-<style>/*COMUM*/</style>
+<style>/*COMUM*/input[type=datetime-local]{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:44px;width:100%;font:inherit}
+.who{min-width:0}.who b,.who small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+</style>
 <style>
 /* app */
 .top{display:flex;align-items:center;gap:12px 16px;padding:12px clamp(14px,3vw,28px);background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30;padding-top:max(12px,env(safe-area-inset-top));flex-wrap:wrap}
@@ -23,8 +25,8 @@ main{padding:16px clamp(12px,3vw,28px) 90px;display:flex;flex-direction:column;g
 .bnav{display:none}
 @media(max-width:900px){
  .tabs{display:none}
- .bnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);z-index:30;padding-bottom:env(safe-area-inset-bottom)}
- .bnav a{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 1px;font-size:11.5px;color:var(--mut);text-decoration:none;font-weight:600;min-height:58px;justify-content:center}
+ .bnav{display:flex;overflow-x:auto;position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+ .bnav a{flex:1 0 76px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 1px;font-size:11.5px;color:var(--mut);text-decoration:none;font-weight:600;min-height:58px;justify-content:center}
  .bnav a i{width:24px;height:5px;border-radius:3px;background:var(--sv2)}
  .bnav a[aria-current=page]{color:var(--gd)}.bnav a[aria-current=page] i{background:var(--g)}
  .top .who small{display:none}.top{flex-wrap:nowrap}.top img{height:26px}.gtag{font-size:15px}
@@ -80,6 +82,7 @@ main{padding:16px clamp(12px,3vw,28px) 90px;display:flex;flex-direction:column;g
 </style>
 </head>
 <body>
+<div id="demo" hidden style="background:var(--o);color:#fff;text-align:center;font-weight:700;font-size:13.5px;padding:7px 12px">DEMONSTRAÇÃO: números fictícios, nada é gravado. <a href="lancamento.html" style="color:#fff">Entrar de verdade</a></div>
 
 <!-- ================= ENTRADA ================= -->
 <div class="carregando" id="carregando">Carregando…</div>
@@ -117,7 +120,7 @@ main{padding:16px clamp(12px,3vw,28px) 90px;display:flex;flex-direction:column;g
   <p class="msg" id="nsMsg" role="status"></p>
   <button class="btn or" id="sair" style="margin-top:10px">Sair</button>
  </div>
- <nav class="tabs" aria-label="Seções"><a href="#lancar">Lançar o dia</a><a href="#atrasos">Atrasos</a><a href="#ocorrencias">Ocorrências</a><a href="#multas">Multas</a><a href="#frota">Frota e oficina</a></nav>
+ <nav class="tabs" aria-label="Seções"><a href="#lancar">Lançar o dia</a><a href="#atrasos">Atrasos</a><a href="#ocorrencias">Ocorrências</a><a href="#multas">Multas</a><a href="#atendimento">Atendimento</a><a href="#frota">Frota e oficina</a><a href="#acoes">Minhas ações</a></nav>
  <main>
   <!-- LANÇAR -->
   <section class="view" id="v-lancar">
@@ -182,12 +185,40 @@ main{padding:16px clamp(12px,3vw,28px) 90px;display:flex;flex-direction:column;g
      <label>Prefixo do veículo<input type="text" id="muPref" list="prefs" required></label>
      <label style="grid-column:span 2;min-width:0">Infração<input type="text" id="muInf" list="infs" required></label>
      <label>Valor (R$)<input type="text" inputmode="decimal" id="muVal" required></label>
+     <label>Tipo<select id="muTipo"></select></label>
+     <label>Prazo para pagar ou recorrer<input type="date" id="muLim"></label>
      <label class="ok-chk"><input type="checkbox" id="muMot" checked>Motorista identificado</label>
      <button class="btn">Salvar multa</button>
     </form>
     <p class="msg" id="muMsg" role="status"></p>
    </div>
    <div class="card"><h3>Multas da garagem</h3><p class="note">Últimos 90 dias.</p><div class="scroll"><table class="stack" id="muTab"></table></div></div>
+  </section>
+
+  <!-- ATENDIMENTO -->
+  <section class="view" id="v-atendimento">
+   <div class="card">
+    <h2>Abrir chamado</h2><p class="note">Pedido, dúvida ou reclamação do cliente. O prazo é calculado sozinho pela prioridade.</p>
+    <form class="mform" id="fCh" style="margin-top:12px">
+     <label>Contrato<select id="chCt"></select></label>
+     <label>Tipo<select id="chTp"></select></label>
+     <label>Prioridade<select id="chPr"></select></label>
+     <label>Quem pediu<input type="text" id="chQ" placeholder="Ex.: RH do cliente"></label>
+     <label>Quando chegou<input type="datetime-local" id="chAb" required></label>
+     <label style="grid-column:1/-1">Assunto<input type="text" id="chAs" required placeholder="Ex.: ônibus passou antes do horário no ponto"></label>
+     <label class="ok-chk"><input type="checkbox" id="chRe">Já respondi o cliente</label>
+     <button class="btn">Abrir chamado</button>
+    </form>
+    <p class="msg" id="chMsg" role="status"></p>
+   </div>
+   <div class="card"><h3>Chamados em aberto</h3><div class="scroll"><table class="stack" id="chTab"></table></div></div>
+   <div class="card"><h3>Encerrados nos últimos 30 dias</h3><div class="scroll"><table class="stack" id="chEnc"></table></div></div>
+  </section>
+
+  <!-- AÇÕES -->
+  <section class="view" id="v-acoes">
+   <div class="card"><h2>Ações da garagem</h2><p class="note">O que ficou combinado nas reuniões ou foi pedido pela diretoria. Toque em “Concluir” quando estiver feito.</p><div class="scroll" style="margin-top:8px"><table class="stack" id="acTab"></table></div></div>
+   <div class="card"><h3>Reuniões</h3><div id="acReu"></div></div>
   </section>
 
   <!-- FROTA -->
@@ -211,7 +242,7 @@ main{padding:16px clamp(12px,3vw,28px) 90px;display:flex;flex-direction:column;g
    </div>
   </section>
  </main>
- <nav class="bnav" aria-label="Seções"><a href="#lancar"><i></i>Lançar</a><a href="#atrasos"><i></i>Atrasos</a><a href="#ocorrencias"><i></i>Ocorrências</a><a href="#multas"><i></i>Multas</a><a href="#frota"><i></i>Frota</a></nav>
+ <nav class="bnav" aria-label="Seções"><a href="#lancar"><i></i>Lançar</a><a href="#atrasos"><i></i>Atrasos</a><a href="#ocorrencias"><i></i>Ocorrências</a><a href="#multas"><i></i>Multas</a><a href="#atendimento"><i></i>Atendimento</a><a href="#frota"><i></i>Frota</a><a href="#acoes"><i></i>Ações</a></nav>
 </div>
 <datalist id="infs"><option>Avançar sinal vermelho</option><option>Excesso de velocidade até 20%</option><option>Excesso de velocidade acima de 20%</option><option>Estacionar em local proibido</option><option>Usar celular ao dirigir</option><option>Parar sobre a faixa de pedestres</option><option>Transitar em faixa exclusiva</option></datalist>
 <datalist id="prefs"></datalist>
@@ -219,6 +250,7 @@ main{padding:16px clamp(12px,3vw,28px) 90px;display:flex;flex-direction:column;g
 
 <script>/*SUPABASE*/</script>
 <script>/*DADOS*/</script>
+<script>/*DEMO*/</script>
 <script>
 {
 let EU=null; // quem entrou
@@ -234,7 +266,7 @@ $('#fSenha').addEventListener('submit',async e=>{e.preventDefault();const a=$('#
  if(a.length<8){m.className='msg bad';m.textContent='A senha precisa ter pelo menos 8 caracteres.';return}if(a!==b){m.className='msg bad';m.textContent='As duas senhas não são iguais.';return}
  try{await Dados.trocarMinhaSenha(a);m.className='msg ok';m.textContent='Senha trocada.';e.target.reset()}catch(er){m.className='msg bad';m.textContent=er.message}});
 
-function mostrar(){const p=Dados.perfil();$('#carregando').hidden=true;$('#login').hidden=!!p;$('#app').hidden=!p;
+function mostrar(){$('#demo').hidden=!DEMO;const p=Dados.perfil();$('#carregando').hidden=true;$('#login').hidden=!!p;$('#app').hidden=!p;
  if(!p){EU=null;setTimeout(()=>$('#lEmail').focus(),50);return}
  EU={nome:p.nome,email:p.email,garagem:p.garagem,admin:p.papel==='admin'};
  if(EU.admin){const g=LS.get('tl_gar');L.gar=UN.includes(g)?g:(UN.includes(L.gar)?L.gar:UN[0]);
@@ -247,17 +279,17 @@ function mostrar(){const p=Dados.perfil();$('#carregando').hidden=true;$('#login
 Dados.aoConectar(ok=>{$('#conta').style.boxShadow=ok?'':'inset 0 0 0 2px var(--o)';$('#conta').title=ok?'Conectado':'Reconectando…'});
 
 /* ---------- navegação ---------- */
-const VIEWS=['lancar','atrasos','ocorrencias','multas','frota'];let view='lancar';
+const VIEWS=['lancar','atrasos','ocorrencias','multas','atendimento','frota','acoes'];let view='lancar';
 function route(){view=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'lancar';for(const x of VIEWS)$('#v-'+x).classList.toggle('on',x===view);
- $$('.tabs a,.bnav a').forEach(a=>{if(a.hash==='#'+view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});render()}
+ $$('.tabs a,.bnav a').forEach(a=>{if(a.hash==='#'+view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});const na=$('.bnav a[aria-current]'),nb=$('.bnav');if(na&&nb.scrollWidth>nb.clientWidth)nb.scrollLeft=na.offsetLeft-(nb.clientWidth-na.offsetWidth)/2;render()}
 addEventListener('hashchange',()=>{if(EU){route();scrollTo(0,0)}});
-function render(){if(!EU)return;if(!Dados.perfil()){mostrar();return}({lancar:renderLancar,atrasos:renderAtrasos,ocorrencias:renderOcorr,multas:renderMultas,frota:renderFrota})[view]()}
+function render(){if(!EU)return;if(!Dados.perfil()){mostrar();return}({lancar:renderLancar,atrasos:renderAtrasos,ocorrencias:renderOcorr,multas:renderMultas,atendimento:renderAtd,frota:renderFrota,acoes:renderAcoes})[view]()}
 Dados.aoMudar(render);
 
 /* ---------- lançar ---------- */
 const F=[
  {g:'Operação',k:'atraso_medio_min',l:'Atraso médio (min)',t:'d'},{g:'Operação',k:'ocorrencias',l:'Ocorrências',t:'i'},{g:'Operação',k:'reclamacoes',l:'Reclamações',t:'i'},{g:'Operação',k:'acidentes',l:'Acidentes',t:'i'},{g:'Operação',k:'socorros',l:'Socorros na rota',t:'i'},
- {g:'Pessoal',k:'motoristas',l:'Motoristas escalados',t:'i'},{g:'Pessoal',k:'faltas',l:'Faltas',t:'i'},{g:'Pessoal',k:'atestados',l:'Atestados',t:'i'},{g:'Pessoal',k:'horas_extras',l:'Horas extras (h)',t:'d'},
+ {g:'Pessoal',k:'motoristas',l:'Motoristas escalados',t:'i'},{g:'Pessoal',k:'faltas',l:'Faltas',t:'i'},{g:'Pessoal',k:'atestados',l:'Atestados',t:'i'},{g:'Pessoal',k:'horas_extras',l:'Horas extras (h)',t:'d'},{g:'Pessoal',k:'he_aprovadas',l:'Horas extras aprovadas (h)',t:'d'},
  {g:'Frota',k:'km_rodado',l:'Km rodados',t:'i'},{g:'Frota',k:'diesel_l',l:'Diesel (litros)',t:'d'},{g:'Frota',k:'veiculos_parados',l:'Parados',t:'i'},
  {g:'Manutenção (R$)',k:'preventiva',l:'Preventiva',t:'d'},{g:'Manutenção (R$)',k:'corretiva',l:'Corretiva',t:'d'},{g:'Manutenção (R$)',k:'pneus',l:'Pneus',t:'d'},
  {g:'Observação',k:'observacao',l:'O que aconteceu no dia',t:'s'}];
@@ -368,15 +400,35 @@ $('#fOc').addEventListener('submit',async e=>{e.preventDefault();const d=$('#ocD
   okMsg('#ocMsg',1,'Ocorrência salva.');for(const i of ['#ocPref','#ocDesc','#ocHora'])$(i).value='';$('#ocFer').checked=false;renderOcorr()}catch(er){okMsg('#ocMsg',0,'Não foi possível salvar.')}});
 
 /* ---------- multas ---------- */
-function renderMultas(){if(!$('#muData').value)$('#muData').value=today();$('#muData').max=today();prefsList();
+function renderMultas(){if(!$('#muTipo').options.length)$('#muTipo').innerHTML=TIPOS_MU.map(t=>`<option>${t}</option>`).join('');if(!$('#muData').value)$('#muData').value=today();$('#muData').max=today();prefsList();
  const ms=Dados.lista('multas').filter(([,m])=>m.unidade===L.gar&&m.data>=addD(today(),-90)).sort((a,b)=>b[1].data.localeCompare(a[1].data));
  $('#muTab').innerHTML=ms.length?`<thead><tr><th>Data</th><th>Prefixo</th><th class="t">Infração</th><th>Valor</th><th>Status</th></tr></thead><tbody>${ms.map(([,m])=>`<tr><td>${fd(m.data)}</td><td>${esc(m.prefixo)}</td><td class="t">${esc(m.infracao)}</td><td>${brl(m.valor,2)}</td><td><span class="pill ${m.status==='Paga'?'ok':m.status==='Em recurso'?'att':'bad'}">${esc(m.status)}</span></td></tr>`).join('')}</tbody>`:'<tbody><tr><td style="border:0"><div class="vazio">Nenhuma multa lançada nos últimos 90 dias.</div></td></tr></tbody>'}
 $('#fMulta').addEventListener('submit',async e=>{e.preventDefault();const m=$('#muMsg'),v=num($('#muVal').value),d=$('#muData').value;
  if(!d||d>today()){m.className='msg bad';m.textContent='Confira a data.';return}
  if(!v){m.className='msg bad';m.textContent='Informe o valor da multa.';return}
- try{if(!await Dados.novo('multas',{data:d,unidade:L.gar,prefixo:$('#muPref').value.trim(),infracao:$('#muInf').value.trim(),valor:v,motorista_identificado:$('#muMot').checked,status:'A pagar',salvoEm:agora(),autor:EU.email,autorNome:EU.nome})){m.className='msg bad';m.textContent='Não foi salvo. Tente de novo.';return}
-  m.className='msg ok';m.textContent=`Multa do ${$('#muPref').value.trim()} salva.`;$('#muPref').value='';$('#muInf').value='';$('#muVal').value='';$('#muMot').checked=true;renderMultas()}
+ try{if(!await Dados.novo('multas',{data:d,unidade:L.gar,prefixo:$('#muPref').value.trim(),infracao:$('#muInf').value.trim(),valor:v,tipo:$('#muTipo').value,limite:$('#muLim').value,motorista_identificado:$('#muMot').checked,status:'A pagar',salvoEm:agora(),autor:EU.email,autorNome:EU.nome})){m.className='msg bad';m.textContent='Não foi salvo. Tente de novo.';return}
+  m.className='msg ok';m.textContent=`Multa do ${$('#muPref').value.trim()} salva.`;$('#muPref').value='';$('#muInf').value='';$('#muVal').value='';$('#muLim').value='';$('#muMot').checked=true;renderMultas()}
  catch(er){m.className='msg bad';m.textContent='Não foi possível salvar.'}});
+
+/* ---------- atendimento ---------- */
+function renderAtd(){if(!$('#chTp').options.length){$('#chTp').innerHTML=TIPOS_CH.map(t=>`<option>${t}</option>`).join('');$('#chPr').innerHTML=PRIOR.map(t=>`<option ${t==="Normal"?"selected":""}>${t}</option>`).join('')}
+ if(!$('#chAb').value)$('#chAb').value=agora();ctSelect($('#chCt'));if(document.activeElement?.closest?.('#chTab'))return;
+ const C=Dados.lista('chamados').filter(([,c])=>c.unidade===L.gar),o={v:0,h:1,a:2},ab=C.filter(([,c])=>!c.encerramento).sort((x,y)=>o[chamSt(x[1])]-o[chamSt(y[1])]||(x[1].prazo||'9').localeCompare(y[1].prazo||'9')),en=C.filter(([,c])=>c.encerramento&&c.encerramento.slice(0,10)>=addD(today(),-30)).sort((x,y)=>y[1].encerramento.localeCompare(x[1].encerramento));
+ const p=c=>{const s=chamTx[chamSt(c)];return`<span class="pill ${s[0]}">${s[1]}</span>`};
+ $('#chTab').innerHTML=ab.length?`<thead><tr><th>Prazo</th><th>Contrato</th><th class="t">Assunto</th><th></th></tr></thead><tbody>${ab.map(([id,c])=>`<tr><td>${fdh(c.prazo)} ${p(c)}</td><td>${esc(c.contrato||'—')}</td><td class="t"><b>${esc(c.assunto)}</b><br><span class="lbl">${esc(c.tipo)} · ${esc(c.prioridade)}${c.solicitante?' · '+esc(c.solicitante):''} · aberto ${fdh(c.abertura)}</span></td><td><span style="display:inline-flex;gap:8px;flex-wrap:wrap">${c.resposta?'<span class="lbl">respondido</span>':`<button class="btn alt mini" data-chr="${esc(id)}">Respondi agora</button>`}<button class="btn mini" data-che="${esc(id)}">Encerrar</button></span></td></tr>`).join('')}</tbody>`:'<tbody><tr><td style="border:0"><div class="vazio">Nenhum chamado em aberto.</div></td></tr></tbody>';
+ $('#chEnc').innerHTML=en.length?`<thead><tr><th>Encerrado</th><th>Contrato</th><th class="t">Assunto</th><th>Situação</th></tr></thead><tbody>${en.map(([,c])=>`<tr><td>${fdh(c.encerramento)}</td><td>${esc(c.contrato||'—')}</td><td class="t">${esc(c.assunto)}</td><td>${p(c)}</td></tr>`).join('')}</tbody>`:'<tbody><tr><td style="border:0"><div class="vazio">Nenhum chamado encerrado.</div></td></tr></tbody>'}
+document.addEventListener('click',e=>{const r=e.target.dataset?.chr,f=e.target.dataset?.che,k=e.target.dataset?.acok;if(r){e.target.blur();Dados.atualiza('chamados',r,{resposta:agora()})}
+ if(f){if(!e.target.dataset.sure){e.target.dataset.sure=1;e.target.textContent='Confirmar';e.target.className='btn or mini';return}e.target.blur();const c=Dados.pega('chamados',f);Dados.atualiza('chamados',f,{encerramento:agora(),resposta:c.resposta||agora()})}
+ if(k)Dados.atualiza('acoes',k,{status:'Concluída',concluidaEm:today(),concluidaPor:EU.nome})});
+$('#fCh').addEventListener('submit',async e=>{e.preventDefault();const ab=$('#chAb').value.slice(0,16),as=$('#chAs').value.trim(),pr=$('#chPr').value.trim(),ct=$('#chCt').value;if(!ab||ab>agora())return okMsg('#chMsg',0,'Confira a data e a hora em que chegou.');if(!as)return okMsg('#chMsg',0,'Escreva o assunto.');
+ const ok=await Dados.novo('chamados',{data:ab.slice(0,10),abertura:ab,prazo:maisH(ab,num(prazos()[pr])||48),resposta:$('#chRe').checked?agora():'',encerramento:'',unidade:L.gar,contrato:ct==='GERAL'?'':ct,tipo:$('#chTp').value,prioridade:pr,solicitante:$('#chQ').value.trim(),responsavel:EU.nome,assunto:as,salvoEm:agora(),autor:EU.email,autorNome:EU.nome});
+ okMsg('#chMsg',ok,ok?'Chamado aberto. A diretoria já vê no painel.':'Não foi salvo. Tente de novo.');if(ok){$('#chAs').value='';$('#chQ').value='';$('#chRe').checked=false;$('#chAb').value=agora()}});
+
+/* ---------- ações e reuniões ---------- */
+function renderAcoes(){const t=today(),A=Dados.lista('acoes').filter(([,a])=>a.unidade===L.gar||a.unidade==='Geral').filter(([,a])=>a.status!=='Concluída'||(a.concluidaEm||'')>=addD(t,-14)).sort((x,y)=>(x[1].status==='Concluída')-(y[1].status==='Concluída')||(x[1].prazo||'9').localeCompare(y[1].prazo||'9'));
+ $('#acTab').innerHTML=A.length?`<thead><tr><th>Prazo</th><th class="t">O que fazer</th><th class="t">Responsável</th><th></th></tr></thead><tbody>${A.map(([id,a])=>`<tr><td>${fd(a.prazo)} ${a.status!=='Concluída'&&a.prazo<t?'<span class="pill bad">venceu</span>':''}</td><td class="t"><b>${esc(a.titulo)}</b></td><td class="t">${esc(a.responsavel)}${a.unidade==='Geral'?' <span class="lbl">(todas as garagens)</span>':''}</td><td>${a.status==='Concluída'?'<span class="pill ok">Feita</span>':a.unidade===L.gar||EU.admin?`<button class="btn mini" data-acok="${esc(id)}">Concluir</button>`:'<span class="lbl">a diretoria conclui</span>'}</td></tr>`).join('')}</tbody>`:'<tbody><tr><td style="border:0"><div class="vazio">Nenhuma ação para esta garagem.</div></td></tr></tbody>';
+ const R=Dados.lista('reunioes').filter(([,r])=>(r.unidade==='Geral'||r.unidade===L.gar)).sort((x,y)=>(y[1].data+y[1].hora).localeCompare(x[1].data+x[1].hora)).slice(0,8);
+ $('#acReu').innerHTML=R.length?R.map(([id,r])=>`<div class="vcard"><div><b>${esc(r.titulo)}</b> ${r.status==='Encerrada'?'<span class="pill neu">feita</span>':'<span class="pill ok">marcada</span>'}<br><span class="lbl">${wd(r.data)}, ${fd(r.data)} às ${esc(r.hora)}</span></div><div class="r">${r.status!=='Encerrada'&&/^https:/.test(r.link||'')?`<a class="btn or mini" href="${esc(r.link)}" target="_blank" rel="noopener">Entrar no vídeo</a>`:''}</div>${r.status==='Encerrada'&&(r.decisoes||[]).length?`<details style="grid-column:1/-1"><summary style="cursor:pointer;font-weight:600;min-height:34px">O que ficou decidido</summary><ul style="margin:0;padding-left:20px">${r.decisoes.map(d=>`<li>${esc(d)}</li>`).join('')}</ul></details>`:''}</div>`).join(''):'<div class="vazio">Nenhuma reunião.</div>'}
 
 /* ---------- frota ---------- */
 function renderFrota(){prefsList();if(!$('#pgData').value)$('#pgData').value=today();
