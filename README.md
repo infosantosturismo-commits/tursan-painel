@@ -3,7 +3,8 @@
 Sistema de gestão diária das garagens da Tursan (Paciência, Curicica e Resende).
 
 - `lancamento.html`: app dos gerentes. Entram com e-mail e senha e lançam o dia da garagem (viagens por contrato, atrasos, não realizadas, pessoal, frota, diesel, manutenção), os atrasos com motivo, as ocorrências, as multas e a frota.
-- `painel.html`: painel da diretoria. Indicadores com metas, gráficos, operação, manutenção, multas, metas e cadastro de acessos.
+- `painel.html`: painel da diretoria. Indicadores com metas e o cálculo de cada número, pendências e ações, operação, atendimento, manutenção, multas, reuniões com pauta e ata, metas, importação de planilhas e cadastro de acessos.
+- `painel.html?demo` e `lancamento.html?demo`: demonstração com números fictícios. Não grava nada.
 - `index.html`: página de entrada com os dois botões.
 
 Os dados ficam no Supabase (tabelas `tursan_perfis`, `tursan_dados` e `tursan_config`). Cada gerente só grava na garagem dele; só a diretoria mexe em metas, contratos e acessos.
